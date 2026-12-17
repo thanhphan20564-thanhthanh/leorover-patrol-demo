@@ -3,35 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Leo Rover Patrol Demo</title>
+  <title>Leo Rover Smart Factory Patrol</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { background:#090d16; color:#f8fafc; font-family:-apple-system,sans-serif; margin:0; padding:10px; text-align:center; }
     .top { display:flex; justify-content:space-between; align-items:center; max-width:450px; margin:0 auto 8px; }
-    .map-box { position:relative; width:100%; max-width:450px; margin:0 auto; aspect-ratio:1/1; background:#131c2e; border:2px solid #38bdf8; border-radius:12px; overflow:hidden; }
+    .cam-box { position:relative; width:100%; max-width:450px; margin:0 auto 8px; aspect-ratio:16/9; background:#020617; border:2px solid #1e293b; border-radius:10px; overflow:hidden; }
+    .map-box { position:relative; width:100%; max-width:450px; margin:0 auto; aspect-ratio:4/3; background:#131c2e; border:2px solid #38bdf8; border-radius:10px; overflow:hidden; }
     canvas { width:100%; height:100%; display:block; }
-    .badge { position:absolute; top:8px; left:8px; background:rgba(15,23,42,0.85); color:#4ade80; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:bold; border:1px solid rgba(74,222,128,0.3); }
-    .st { max-width:450px; margin:8px auto; padding:11px; background:#1e293b; border-left:4px solid #38bdf8; border-radius:8px; font-size:13px; text-align:left; line-height:1.4; }
-    .ctrl-row { display:flex; gap:8px; max-width:450px; margin:8px auto; }
-    .btn-auto { flex:1; background:#22c55e; color:#000; border:none; padding:12px; border-radius:8px; font-weight:bold; font-size:13.5px; }
-    .btn-stop { flex:1; background:#ef4444; color:#fff; border:none; padding:12px; border-radius:8px; font-weight:bold; font-size:13.5px; }
+    .badge { position:absolute; top:8px; left:8px; background:rgba(15,23,42,0.85); color:#4ade80; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:bold; border:1px solid rgba(74,222,128,0.3); }
+    .st { max-width:450px; margin:8px auto; padding:10px 12px; background:#1e293b; border-left:4px solid #38bdf8; border-radius:8px; font-size:12.5px; text-align:left; line-height:1.4; }
+    .ctrl-row { display:flex; gap:8px; max-width:450px; margin:6px auto; }
+    .btn-auto { flex:1; background:#22c55e; color:#000; border:none; padding:11px; border-radius:8px; font-weight:bold; font-size:13px; }
+    .btn-stop { flex:1; background:#ef4444; color:#fff; border:none; padding:11px; border-radius:8px; font-weight:bold; font-size:13px; }
     .grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; max-width:450px; margin:8px auto 15px; }
-    .btn-pt { background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:10px; border-radius:8px; font-size:12.5px; text-align:left; }
+    .btn-pt { background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:9px 10px; border-radius:8px; font-size:12px; text-align:left; }
     .btn-pt.sel { background:#0284c7; border-color:#38bdf8; color:#fff; font-weight:bold; }
   </style>
 </head>
 <body>
   <div class="top">
-    <b style="color:#38bdf8; font-size:15px;">🛰️ LEO ROVER PATROL SIMULATOR</b>
-    <span style="font-size:11px; color:#94a3b8; background:#1e293b; padding:4px 8px; border-radius:10px;">Pin: 94%</span>
+    <b style="color:#38bdf8; font-size:14.5px;">🛰️ LEO ROVER FACTORY PATROL</b>
+    <span style="font-size:11px; color:#4ade80; background:#1e293b; padding:4px 8px; border-radius:10px;">● 5G Online | Pin 96%</span>
   </div>
 
+  <!-- KHUNG GIẢ LẬP CAMERA GÓC NHÌN TỪ ROBOT -->
+  <div class="cam-box">
+    <canvas id="camCvs" width="400" height="225"></canvas>
+  </div>
+
+  <!-- KHUNG BẢN ĐỒ NHÀ MÁY & VỊ TRÍ ROBOT -->
   <div class="map-box">
-    <div class="badge" id="bdg">● Đang trực tuyến</div>
-    <canvas id="cvs" width="400" height="400"></canvas>
+    <div class="badge" id="bdg">Sẵn sàng tuần tra</div>
+    <canvas id="mapCvs" width="400" height="300"></canvas>
   </div>
 
-  <div class="st" id="st">Sẵn sàng. Chạm <b>"Chạy Tuần Tra Tự Động"</b> hoặc chọn một chốt bên dưới.</div>
+  <div class="st" id="st">Chạm <b>"▶ Tuần Tra Tự Động"</b> hoặc chọn khu vực bên dưới để điều động robot.</div>
 
   <div class="ctrl-row">
     <button class="btn-auto" id="bAuto">▶ Tuần Tra Tự Động</button>
@@ -41,30 +48,27 @@
   <div class="grid" id="grd"></div>
 
   <script>
-    // Danh sách các chốt tuần tra ("Huyệt vị" của tòa nhà): [id, tên, x_px, y_px, mô tả]
+    // Cấu hình các khu vực thực tế: [id, tên, x_bản_đồ, y_bản_đồ, nhiệt_độ, độ_ẩm, cảnh_báo_camera, màu_cảnh_báo, mô_tả]
     const PTS = [
-      ["p1", "Chốt 1: Sảnh Chính",   90,  90, "Kiểm tra cửa ra vào chính & quét nhận diện khách."],
-      ["p2", "Chốt 2: Hành Lang A", 310,  90, "Giám sát nhiệt độ & hành lang khu văn phòng."],
-      ["p3", "Chốt 3: Kho Vật Tư",  310, 310, "Kiểm tra an ninh kho hàng & cảnh báo cháy nổ."],
-      ["p4", "Chốt 4: Khu Kỹ Thuật", 90, 310, "Đọc chỉ số đồng hồ áp suất & kiểm tra rò rỉ."],
-      ["p5", "Chốt 5: Trạm Sạc",    200, 200, "Vị trí trung tâm & tự động kết nối dock sạc."]
+      ["p1", "Cổng Bảo Vệ",       80,  70, "31.2°C", "68%", "KIỂM SOÁT RA VÀO: AN TOÀN",     "#22c55e", "Quét biển số xe & nhận diện người lạ tại cổng chính."],
+      ["p2", "Xưởng CNC",        320,  70, "34.8°C", "55%", "NHIỆT ĐỘ TRỤC CHÍNH: ỔN ĐỊNH",  "#38bdf8", "Giám sát nhiệt độ máy gia công & tiếng ồn bất thường."],
+      ["p3", "Dây Chuyền Lắp Ráp",320, 230, "29.5°C", "62%", "PHÁT HIỆN CÔNG NHÂN: ĐỦ ĐỒ BẢO HỘ","#22c55e", "Kiểm tra an toàn lao động & tiến độ băng tải."],
+      ["p4", "Kho Thành Phẩm",    80, 230, "26.0°C", "50%", "CẢM BIẾN KHÓI & GAS: BÌNH THƯỜNG","#facc15", "Tuần tra chống cháy nổ & kiểm tra niêm phong kiện hàng."],
+      ["p5", "Trạm Sạc Trung Tâm",200, 150, "28.0°C", "60%", "DOCK SẠC TỰ ĐỘNG: SẴN SÀNG",     "#94a3b8", "Vị trí tập kết trung tâm & tự động nạp năng lượng."]
     ];
 
-    const cvs = document.getElementById("cvs"), ctx = cvs.getContext("2d");
+    const camCvs = document.getElementById("camCvs"), cCtx = camCvs.getContext("2d");
+    const mapCvs = document.getElementById("mapCvs"), mCtx = mapCvs.getContext("2d");
     const st = document.getElementById("st"), bdg = document.getElementById("bdg"), grd = document.getElementById("grd");
 
-    let rx = 200, ry = 200, ryaw = 0; // Vị trí & góc hướng hiện tại của Leo Rover
-    let targetIdx = -1, autoPatrol = false, autoStep = 0;
+    let rx = 200, ry = 150, ryaw = 0;
+    let targetIdx = -1, currentZoneIdx = 4, autoPatrol = false, autoStep = 0, scanLine = 0;
 
-    // Tạo các nút bấm chốt tuần tra
     PTS.forEach((p, idx) => {
       const b = document.createElement("button");
       b.className = "btn-pt"; b.id = "b-" + idx;
       b.textContent = "📍 " + p.at(1);
-      b.onclick = () => {
-        autoPatrol = false;
-        goTo(idx);
-      };
+      b.onclick = () => { autoPatrol = false; goTo(idx); };
       grd.appendChild(b);
     });
 
@@ -74,56 +78,117 @@
       const btn = document.getElementById("b-" + idx);
       if (btn) btn.classList.add("sel");
       const p = PTS.at(idx);
-      bdg.textContent = "🚀 Đang di chuyển...";
-      st.innerHTML = "🎯 <b>Mục tiêu: " + p.at(1) + "</b><br>" + p.at(4);
+      bdg.textContent = "🚀 Đang tới: " + p.at(1);
+      st.innerHTML = "🎯 <b>Đang điều động tới " + p.at(1) + ":</b> " + p.at(8);
     }
 
-    document.getElementById("bAuto").onclick = () => {
-      autoPatrol = true;
-      autoStep = 0;
-      goTo(0);
-    };
-
+    document.getElementById("bAuto").onclick = () => { autoPatrol = true; autoStep = 0; goTo(0); };
     document.getElementById("bStop").onclick = () => {
-      autoPatrol = false;
-      targetIdx = -1;
+      autoPatrol = false; targetIdx = -1;
       bdg.textContent = "⏹ Đã dừng khẩn cấp";
-      st.innerHTML = "⚠️ <b>Cảnh báo:</b> Đã kích hoạt phanh khẩn cấp từ xa trên iPhone.";
+      st.innerHTML = "⚠️ <b>Phanh khẩn cấp:</b> Đã ngắt động cơ Leo Rover từ xa.";
     };
 
-    function drawBuilding() {
-      // Nền lưới kỹ thuật
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.1)"; ctx.lineWidth = 1;
-      for (let i = 0; i <= 400; i += 40) {
-        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 400); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(400, i); ctx.stroke();
-      }
+    // Vẽ khung Camera góc nhìn thứ nhất từ Leo Rover
+    function drawRobotCamera() {
+      const zone = PTS.at(currentZoneIdx);
+      const isMoving = targetIdx >= 0;
 
-      // Vẽ tường bao tòa nhà & các vách ngăn phòng mô phỏng
-      ctx.strokeStyle = "#475569"; ctx.lineWidth = 4;
-      ctx.strokeRect(40, 40, 320, 320);
-      ctx.beginPath();
-      ctx.moveTo(150, 40); ctx.lineTo(150, 140);
-      ctx.moveTo(250, 40); ctx.lineTo(250, 140);
-      ctx.moveTo(150, 360); ctx.lineTo(150, 260);
-      ctx.moveTo(250, 360); ctx.lineTo(250, 260);
-      ctx.stroke();
+      // Nền giả lập hình ảnh camera hồng ngoại / ban đêm
+      cCtx.fillStyle = "#050b14";
+      cCtx.fillRect(0, 0, 400, 225);
 
-      // Vẽ tuyến đường tuần tra nối các chốt
-      ctx.strokeStyle = "rgba(250, 204, 21, 0.35)"; ctx.setLineDash([6, 6]); ctx.lineWidth = 2;
-      ctx.beginPath();
+      // Hiệu ứng đường chân trời & khung cảnh 3D giả lập chuyển động
+      const shift = isMoving ? Math.sin(Date.now() / 120) * 4 : 0;
+      cCtx.strokeStyle = "rgba(56, 189, 248, 0.25)";
+      cCtx.lineWidth = 1.5;
+      cCtx.strokeRect(45 + shift, 45, 310, 135);
+      cCtx.beginPath();
+      cCtx.moveTo(0, 225); cCtx.lineTo(45 + shift, 180);
+      cCtx.moveTo(400, 225); cCtx.lineTo(355 + shift, 180);
+      cCtx.moveTo(0, 0); cCtx.lineTo(45 + shift, 45);
+      cCtx.moveTo(400, 0); cCtx.lineTo(355 + shift, 45);
+      cCtx.stroke();
+
+      // Khung nhận diện đối tượng AI giả lập ở giữa màn hình
+      cCtx.strokeStyle = zone.at(7);
+      cCtx.lineWidth = 2;
+      cCtx.strokeRect(135 + shift, 65, 130, 95);
+      cCtx.fillStyle = zone.at(7);
+      cCtx.font = "bold 10px monospace";
+      cCtx.fillText(isMoving ? "AI SCANNING PATH..." : zone.at(6), 138 + shift, 60);
+
+      // Thanh quét laser ngang màn hình camera
+      scanLine = (scanLine + 2) % 225;
+      cCtx.strokeStyle = "rgba(34, 197, 94, 0.35)";
+      cCtx.beginPath(); cCtx.moveTo(0, scanLine); cCtx.lineTo(400, scanLine); cCtx.stroke();
+
+      // Thông số HUD (Góc trên & góc dưới camera)
+      cCtx.fillStyle = "#ef4444";
+      cCtx.beginPath(); cCtx.arc(16, 18, 5, 0, 2 * Math.PI); cCtx.fill();
+      cCtx.fillStyle = "#f8fafc";
+      cCtx.font = "bold 11px monospace";
+      cCtx.fillText("LIVE CAM | " + zone.at(1).toUpperCase(), 26, 22);
+
+      // Thông số cảm biến môi trường (Nhiệt độ & Độ ẩm thực tế từng phòng)
+      cCtx.fillStyle = "rgba(15, 23, 42, 0.8)";
+      cCtx.fillRect(0, 195, 400, 30);
+      cCtx.fillStyle = "#38bdf8";
+      cCtx.font = "bold 11.5px monospace";
+      cCtx.fillText("🌡️ NHIỆT ĐỘ: " + zone.at(4) + "   💧 ĐỘ ẨM: " + zone.at(5) + "   📡 LIDAR: OK", 14, 214);
+    }
+
+    // Vẽ sơ đồ nhà máy
+    function drawFactoryMap() {
+      mCtx.clearRect(0, 0, 400, 300);
+
+      // Lưới tọa độ
+      mCtx.strokeStyle = "rgba(56, 189, 248, 0.08)"; mCtx.lineWidth = 1;
+      for (let i = 0; i <= 400; i += 40) { mCtx.beginPath(); mCtx.moveTo(i, 0); mCtx.lineTo(i, 300); mCtx.stroke(); }
+      for (let j = 0; j <= 300; j += 40) { mCtx.beginPath(); mCtx.moveTo(0, j); mCtx.lineTo(400, j); mCtx.stroke(); }
+
+      // Tường bao nhà máy & phân khu
+      mCtx.strokeStyle = "#475569"; mCtx.lineWidth = 3;
+      mCtx.strokeRect(30, 30, 340, 240);
+      mCtx.beginPath();
+      mCtx.moveTo(150, 30); mCtx.lineTo(150, 110);
+      mCtx.moveTo(250, 30); mCtx.lineTo(250, 110);
+      mCtx.moveTo(150, 270); mCtx.lineTo(150, 190);
+      mCtx.moveTo(250, 270); mCtx.lineTo(250, 190);
+      mCtx.stroke();
+
+      // Tuyến đường tuần tra
+      mCtx.strokeStyle = "rgba(250, 204, 21, 0.35)"; mCtx.setLineDash([5, 5]); mCtx.lineWidth = 2;
+      mCtx.beginPath();
       for (let i = 0; i < 4; i++) {
         const p = PTS.at(i);
-        if (i === 0) ctx.moveTo(p.at(2), p.at(3)); else ctx.lineTo(p.at(2), p.at(3));
+        if (i === 0) mCtx.moveTo(p.at(2), p.at(3)); else mCtx.lineTo(p.at(2), p.at(3));
       }
-      ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      mCtx.closePath(); mCtx.stroke(); mCtx.setLineDash([]);
+
+      // Các điểm chốt tuần tra
+      PTS.forEach((p, idx) => {
+        const isT = targetIdx === idx, isCur = currentZoneIdx === idx && targetIdx === -1;
+        mCtx.beginPath(); mCtx.arc(p.at(2), p.at(3), isT || isCur ? 8 : 5.5, 0, 2 * Math.PI);
+        mCtx.fillStyle = isT ? "#38bdf8" : (isCur ? "#22c55e" : "#facc15"); mCtx.fill();
+        mCtx.fillStyle = "#e2e8f0"; mCtx.font = "bold 10.5px Arial";
+        mCtx.fillText(p.at(1), p.at(2) - 32, p.at(3) - 11);
+      });
+
+      // Robot Leo Rover
+      mCtx.save();
+      mCtx.translate(rx, ry);
+      mCtx.rotate(ryaw);
+      mCtx.beginPath(); mCtx.moveTo(0, 0); mCtx.arc(0, 0, 28, -0.5, 0.5); mCtx.closePath();
+      mCtx.fillStyle = "rgba(34, 197, 94, 0.25)"; mCtx.fill();
+      mCtx.fillStyle = "#ef4444"; mCtx.fillRect(-11, -8, 22, 16);
+      mCtx.strokeStyle = "#fff"; mCtx.lineWidth = 1.5; mCtx.strokeRect(-11, -8, 22, 16);
+      mCtx.fillStyle = "#facc15";
+      mCtx.beginPath(); mCtx.moveTo(13, 0); mCtx.lineTo(5, -4); mCtx.lineTo(5, 4); mCtx.closePath(); mCtx.fill();
+      mCtx.restore();
     }
 
-    function update() {
-      ctx.clearRect(0, 0, 400, 400);
-      drawBuilding();
-
-      // Cập nhật chuyển động mượt mà của Leo Rover tới điểm đích
+    function loop() {
       if (targetIdx >= 0) {
         const t = PTS.at(targetIdx);
         const dx = t.at(2) - rx, dy = t.at(3) - ry;
@@ -131,57 +196,3 @@
 
         if (dist > 2) {
           ryaw = Math.atan2(dy, dx);
-          rx += Math.cos(ryaw) * 1.8;
-          ry += Math.sin(ryaw) * 1.8;
-        } else {
-          rx = t.at(2); ry = t.at(3);
-          bdg.textContent = "✅ Đã tới " + t.at(1).split(": ").at(1);
-          if (autoPatrol) {
-            targetIdx = -1;
-            setTimeout(() => {
-              if (!autoPatrol) return;
-              autoStep = (autoStep + 1) % 4;
-              goTo(autoStep);
-            }, 1500);
-          } else {
-            targetIdx = -1;
-          }
-        }
-      }
-
-      // Vẽ các điểm chốt ("Huyệt vị" tòa nhà)
-      PTS.forEach((p, idx) => {
-        const isTarget = targetIdx === idx;
-        ctx.beginPath(); ctx.arc(p.at(2), p.at(3), isTarget ? 9 : 6, 0, 2 * Math.PI);
-        ctx.fillStyle = isTarget ? "#38bdf8" : "#facc15"; ctx.fill();
-        ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 11px Arial";
-        ctx.fillText(p.at(1).split(": ").at(1), p.at(2) - 25, p.at(3) - 12);
-      });
-
-      // Vẽ robot Leo Rover + vùng quét LiDAR
-      ctx.save();
-      ctx.translate(rx, ry);
-      ctx.rotate(ryaw);
-
-      // Vùng quét cảm biến LiDAR phía trước
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 32, -0.5, 0.5); ctx.closePath();
-      ctx.fillStyle = "rgba(34, 197, 94, 0.25)"; ctx.fill();
-
-      // Thân xe 4 bánh Leo Rover
-      ctx.fillStyle = "#ef4444";
-      ctx.fillRect(-12, -9, 24, 18);
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
-      ctx.strokeRect(-12, -9, 24, 18);
-
-      // Mũi chỉ hướng
-      ctx.fillStyle = "#facc15";
-      ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(6, -5); ctx.lineTo(6, 5); ctx.closePath(); ctx.fill();
-      ctx.restore();
-
-      requestAnimationFrame(update);
-    }
-
-    update();
-  </script>
-</body>
-</html>
