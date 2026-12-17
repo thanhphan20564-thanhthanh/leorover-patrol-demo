@@ -3,195 +3,115 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Leo Rover Patrol - Công ty TNHH TM Thanh Thành</title>
+  <title>Leo Rover Patrol - Thanh Thành</title>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     body { background:#090d16; color:#f8fafc; font-family:-apple-system,sans-serif; margin:0; padding:10px; text-align:center; }
-    .brand-bar { max-width:450px; margin:0 auto 8px; padding:8px 10px; background:linear-gradient(135deg, #0f172a, #1e293b); border:1px solid #334155; border-radius:10px; text-align:left; }
-    .brand-name { color:#38bdf8; font-weight:800; font-size:13.5px; letter-spacing:0.3px; }
-    .brand-sub { color:#94a3b8; font-size:10.5px; margin-top:2px; line-height:1.3; }
-    .top { display:flex; justify-content:space-between; align-items:center; max-width:450px; margin:0 auto 6px; }
-    .cam-box { position:relative; width:100%; max-width:450px; margin:0 auto 8px; aspect-ratio:16/9; background:#020617; border:2px solid #1e293b; border-radius:10px; overflow:hidden; }
-    .map-box { position:relative; width:100%; max-width:450px; margin:0 auto; aspect-ratio:4/3; background:#131c2e; border:2px solid #38bdf8; border-radius:10px; overflow:hidden; }
+    .brand { max-width:450px; margin:0 auto 8px; padding:8px 10px; background:#1e293b; border:1px solid #334155; border-radius:8px; text-align:left; }
+    .cam { width:100%; max-width:450px; margin:0 auto 8px; aspect-ratio:16/9; background:#020617; border:2px solid #1e293b; border-radius:8px; overflow:hidden; }
+    .map { position:relative; width:100%; max-width:450px; margin:0 auto; aspect-ratio:4/3; background:#131c2e; border:2px solid #38bdf8; border-radius:8px; overflow:hidden; }
     canvas { width:100%; height:100%; display:block; }
-    .badge { position:absolute; top:8px; left:8px; background:rgba(15,23,42,0.85); color:#4ade80; padding:4px 10px; border-radius:6px; font-size:11.5px; font-weight:bold; border:1px solid rgba(74,222,128,0.3); }
-    .st { max-width:450px; margin:8px auto; padding:10px 12px; background:#1e293b; border-left:4px solid #38bdf8; border-radius:8px; font-size:12.5px; text-align:left; line-height:1.4; }
-    .ctrl-row { display:flex; gap:8px; max-width:450px; margin:6px auto; }
-    .btn-auto { flex:1; background:#22c55e; color:#000; border:none; padding:11px; border-radius:8px; font-weight:bold; font-size:13px; }
-    .btn-stop { flex:1; background:#ef4444; color:#fff; border:none; padding:11px; border-radius:8px; font-weight:bold; font-size:13px; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; max-width:450px; margin:8px auto 10px; }
-    .btn-pt { background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:9px 10px; border-radius:8px; font-size:12px; text-align:left; }
-    .btn-pt.sel { background:#0284c7; border-color:#38bdf8; color:#fff; font-weight:bold; }
-    .footer { max-width:450px; margin:6px auto 15px; font-size:10.5px; color:#64748b; }
+    .bdg { position:absolute; top:8px; left:8px; background:rgba(15,23,42,0.85); color:#4ade80; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:bold; }
+    .st { max-width:450px; margin:8px auto; padding:10px; background:#1e293b; border-left:4px solid #38bdf8; border-radius:6px; font-size:12.5px; text-align:left; }
+    .row { display:flex; gap:8px; max-width:450px; margin:6px auto; }
+    .b-go { flex:1; background:#22c55e; color:#000; border:none; padding:11px; border-radius:8px; font-weight:bold; }
+    .b-st { flex:1; background:#ef4444; color:#fff; border:none; padding:11px; border-radius:8px; font-weight:bold; }
+    .grd { display:grid; grid-template-columns:1fr 1fr; gap:6px; max-width:450px; margin:8px auto; }
+    .b-pt { background:#1e293b; color:#e2e8f0; border:1px solid #334155; padding:9px; border-radius:6px; font-size:12px; text-align:left; }
+    .b-pt.sel { background:#0284c7; border-color:#38bdf8; color:#fff; font-weight:bold; }
   </style>
 </head>
 <body>
-  <div class="brand-bar">
-    <div class="brand-name">CÔNG TY TNHH TM THANH THÀNH</div>
-    <div class="brand-sub">Đ/c: 51/15 Cao Thắng, P. Bàn Cờ, TP.HCM • MST: 0304100253</div>
+  <div class="brand">
+    <div style="color:#38bdf8;font-weight:bold;font-size:13.5px;">CÔNG TY TNHH TM THANH THÀNH</div>
+    <div style="color:#94a3b8;font-size:10.5px;">51/15 Cao Thắng, P. Bàn Cờ, TP.HCM • MST: 0304100253</div>
   </div>
-
-  <div class="top">
-    <b style="color:#e2e8f0; font-size:13px;">🛰️ GIẢI PHÁP ROBOT TUẦN TRA TỰ ĐỘNG</b>
-    <span style="font-size:10.5px; color:#4ade80; background:#1e293b; padding:3px 8px; border-radius:10px;">● 5G Online | Pin 96%</span>
+  <div class="cam"><canvas id="c1" width="400" height="225"></canvas></div>
+  <div class="map"><div class="bdg" id="bdg">Sẵn sàng tuần tra</div><canvas id="c2" width="400" height="300"></canvas></div>
+  <div class="st" id="st">Chạm <b>Tuần Tra Tự Động</b> hoặc chọn khu vực bên dưới.</div>
+  <div class="row">
+    <button class="b-go" id="btnGo">▶ Tuần Tra Tự Động</button>
+    <button class="b-st" id="btnStop">⏹ Dừng Khẩn Cấp</button>
   </div>
-
-  <div class="cam-box">
-    <canvas id="camCvs" width="400" height="225"></canvas>
-  </div>
-
-  <div class="map-box">
-    <div class="badge" id="bdg">Sẵn sàng tuần tra</div>
-    <canvas id="mapCvs" width="400" height="300"></canvas>
-  </div>
-
-  <div class="st" id="st">Chạm <b>"▶ Tuần Tra Tự Động"</b> hoặc chọn khu vực bên dưới để điều động robot.</div>
-
-  <div class="ctrl-row">
-    <button class="btn-auto" id="bAuto">▶ Tuần Tra Tự Động</button>
-    <button class="btn-stop" id="bStop">⏹ Dừng Khẩn Cấp</button>
-  </div>
-
-  <div class="grid" id="grd"></div>
-
-  <div class="footer">© 2026 Công ty TNHH TM Thanh Thành - Giải pháp Tự động hóa & Robot AI</div>
+  <div class="grd" id="grd"></div>
 
   <script>
     const PTS = [
-      ["p1", "Cổng Bảo Vệ", 80, 70, "31.2°C", "68%", "KIỂM SOÁT RA VÀO: AN TOÀN", "#22c55e", "Quét biển số xe & nhận diện người lạ tại cổng chính."],
-      ["p2", "Xưởng CNC", 320, 70, "34.8°C", "55%", "NHIỆT ĐỘ TRỤC CHÍNH: ỔN ĐỊNH", "#38bdf8", "Giám sát nhiệt độ máy gia công & tiếng ồn bất thường."],
-      ["p3", "Dây Chuyền Lắp Ráp", 320, 230, "29.5°C", "62%", "PHÁT HIỆN CÔNG NHÂN: ĐỦ BẢO HỘ", "#22c55e", "Kiểm tra an toàn lao động & tiến độ băng tải."],
-      ["p4", "Kho Thành Phẩm", 80, 230, "26.0°C", "50%", "CẢM BIẾN KHÓI & GAS: BÌNH THƯỜNG", "#facc15", "Tuần tra chống cháy nổ & kiểm tra niêm phong kiện hàng."],
-      ["p5", "Trạm Sạc Trung Tâm", 200, 150, "28.0°C", "60%", "DOCK SẠC TỰ ĐỘNG: SẴN SÀNG", "#94a3b8", "Vị trí tập kết trung tâm & tự động nạp năng lượng."]
+      ["Cổng Bảo Vệ", 80, 70, "31.2°C", "68%", "KIỂM SOÁT RA VÀO: AN TOÀN", "#22c55e", "Quét biển số & kiểm tra an ninh cổng."],
+      ["Xưởng CNC", 320, 70, "34.8°C", "55%", "NHIỆT ĐỘ MÁY: ỔN ĐỊNH", "#38bdf8", "Giám sát nhiệt độ trục chính máy CNC."],
+      ["Dây Chuyền Lắp Ráp", 320, 230, "29.5°C", "62%", "BẢO HỘ LAO ĐỘNG: ĐẠT", "#22c55e", "Kiểm tra an toàn & tiến độ băng tải."],
+      ["Kho Thành Phẩm", 80, 230, "26.0°C", "50%", "KHÓI & GAS: BÌNH THƯỜNG", "#facc15", "Tuần tra phòng cháy & kiểm tra niêm phong."],
+      ["Trạm Sạc Trung Tâm", 200, 150, "28.0°C", "60%", "DOCK SẠC: SẴN SÀNG", "#94a3b8", "Vị trí tập kết & tự động sạc pin."]
     ];
 
-    const camCvs = document.getElementById("camCvs"), cCtx = camCvs.getContext("2d");
-    const mapCvs = document.getElementById("mapCvs"), mCtx = mapCvs.getContext("2d");
+    const c1 = document.getElementById("c1"), x1 = c1.getContext("2d");
+    const c2 = document.getElementById("c2"), x2 = c2.getContext("2d");
     const st = document.getElementById("st"), bdg = document.getElementById("bdg"), grd = document.getElementById("grd");
+    let rx = 200, ry = 150, yaw = 0, tgt = -1, cur = 4, auto = false, step = 0, line = 0;
 
-    let rx = 200, ry = 150, ryaw = 0;
-    let targetIdx = -1, currentZoneIdx = 4, autoPatrol = false, autoStep = 0, scanLine = 0;
-
-    PTS.forEach((p, idx) => {
+    PTS.forEach((p, i) => {
       const b = document.createElement("button");
-      b.className = "btn-pt"; b.id = "b-" + idx;
-      b.textContent = "📍 " + p.at(1);
-      b.onclick = () => { autoPatrol = false; goTo(idx); };
+      b.className = "b-pt"; b.id = "p" + i; b.textContent = "📍 " + p.at(0);
+      b.onclick = () => { auto = false; go(i); };
       grd.appendChild(b);
     });
 
-    function goTo(idx) {
-      targetIdx = idx;
-      document.querySelectorAll(".btn-pt").forEach(el => el.classList.remove("sel"));
-      const btn = document.getElementById("b-" + idx);
-      if (btn) btn.classList.add("sel");
-      const p = PTS.at(idx);
-      bdg.textContent = "🚀 Đang tới: " + p.at(1);
-      st.innerHTML = "🎯 <b>Đang điều động tới " + p.at(1) + ":</b> " + p.at(8);
+    function go(i) {
+      tgt = i;
+      document.querySelectorAll(".b-pt").forEach(e => e.classList.remove("sel"));
+      document.getElementById("p" + i).classList.add("sel");
+      bdg.textContent = "🚀 Đang tới: " + PTS.at(i).at(0);
+      st.innerHTML = "🎯 <b>Đang tới " + PTS.at(i).at(0) + ":</b> " + PTS.at(i).at(7);
     }
 
-    document.getElementById("bAuto").onclick = () => { autoPatrol = true; autoStep = 0; goTo(0); };
-    document.getElementById("bStop").onclick = () => {
-      autoPatrol = false; targetIdx = -1;
-      bdg.textContent = "⏹ Đã dừng khẩn cấp";
-      st.innerHTML = "⚠️ <b>Phanh khẩn cấp:</b> Đã ngắt động cơ Leo Rover từ xa.";
-    };
+    document.getElementById("btnGo").onclick = () => { auto = true; step = 0; go(0); };
+    document.getElementById("btnStop").onclick = () => { auto = false; tgt = -1; bdg.textContent = "⏹ Đã dừng"; st.innerHTML = "⚠️ <b>Đã phanh khẩn cấp từ xa.</b>"; };
 
-    function drawRobotCamera() {
-      const zone = PTS.at(currentZoneIdx);
-      const isMoving = targetIdx >= 0;
-
-      cCtx.fillStyle = "#050b14";
-      cCtx.fillRect(0, 0, 400, 225);
-
-      const shift = isMoving ? Math.sin(Date.now() / 120) * 4 : 0;
-      cCtx.strokeStyle = "rgba(56, 189, 248, 0.25)";
-      cCtx.lineWidth = 1.5;
-      cCtx.strokeRect(45 + shift, 45, 310, 135);
-      cCtx.beginPath();
-      cCtx.moveTo(0, 225); cCtx.lineTo(45 + shift, 180);
-      cCtx.moveTo(400, 225); cCtx.lineTo(355 + shift, 180);
-      cCtx.moveTo(0, 0); cCtx.lineTo(45 + shift, 45);
-      cCtx.moveTo(400, 0); cCtx.lineTo(355 + shift, 45);
-      cCtx.stroke();
-
-      cCtx.strokeStyle = zone.at(7);
-      cCtx.lineWidth = 2;
-      cCtx.strokeRect(130 + shift, 65, 140, 95);
-      cCtx.fillStyle = zone.at(7);
-      cCtx.font = "bold 10px monospace";
-      cCtx.fillText(isMoving ? "AI SCANNING PATH..." : zone.at(6), 133 + shift, 60);
-
-      scanLine = (scanLine + 2) % 225;
-      cCtx.strokeStyle = "rgba(34, 197, 94, 0.35)";
-      cCtx.beginPath(); cCtx.moveTo(0, scanLine); cCtx.lineTo(400, scanLine); cCtx.stroke();
-
-      cCtx.fillStyle = "#ef4444";
-      cCtx.beginPath(); cCtx.arc(16, 18, 5, 0, 2 * Math.PI); cCtx.fill();
-      cCtx.fillStyle = "#f8fafc";
-      cCtx.font = "bold 11px monospace";
-      cCtx.fillText("LIVE CAM | " + zone.at(1).toUpperCase(), 26, 22);
-
-      cCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
-      cCtx.fillRect(0, 195, 400, 30);
-      cCtx.fillStyle = "#38bdf8";
-      cCtx.font = "bold 11px monospace";
-      cCtx.fillText("🌡️ NHIỆT ĐỘ: " + zone.at(4) + "  💧 ĐỘ ẨM: " + zone.at(5) + "  📡 LIDAR: OK", 12, 214);
-    }
-
-    function drawFactoryMap() {
-      mCtx.clearRect(0, 0, 400, 300);
-
-      mCtx.strokeStyle = "rgba(56, 189, 248, 0.08)"; mCtx.lineWidth = 1;
-      for (let i = 0; i <= 400; i += 40) { mCtx.beginPath(); mCtx.moveTo(i, 0); mCtx.lineTo(i, 300); mCtx.stroke(); }
-      for (let j = 0; j <= 300; j += 40) { mCtx.beginPath(); mCtx.moveTo(0, j); mCtx.lineTo(400, j); mCtx.stroke(); }
-
-      mCtx.strokeStyle = "#475569"; mCtx.lineWidth = 3;
-      mCtx.strokeRect(30, 30, 340, 240);
-      mCtx.beginPath();
-      mCtx.moveTo(150, 30); mCtx.lineTo(150, 110);
-      mCtx.moveTo(250, 30); mCtx.lineTo(250, 110);
-      mCtx.moveTo(150, 270); mCtx.lineTo(150, 190);
-      mCtx.moveTo(250, 270); mCtx.lineTo(250, 190);
-      mCtx.stroke();
-
-      mCtx.strokeStyle = "rgba(250, 204, 21, 0.35)"; mCtx.setLineDash([5, 5]); mCtx.lineWidth = 2;
-      mCtx.beginPath();
-      for (let i = 0; i < 4; i++) {
-        const p = PTS.at(i);
-        if (i === 0) mCtx.moveTo(p.at(2), p.at(3)); else mCtx.lineTo(p.at(2), p.at(3));
+    function tick() {
+      if (tgt >= 0) {
+        const t = PTS.at(tgt), dx = t.at(1) - rx, dy = t.at(2) - ry, d = Math.hypot(dx, dy);
+        if (d > 2) { yaw = Math.atan2(dy, dx); rx += Math.cos(yaw) * 1.6; ry += Math.sin(yaw) * 1.6; }
+        else {
+          rx = t.at(1); ry = t.at(2); cur = tgt; tgt = -1;
+          bdg.textContent = "✅ Đang kiểm tra: " + t.at(0);
+          st.innerHTML = "✅ <b>" + t.at(0) + "</b> (" + t.at(3) + " | " + t.at(4) + ") - " + t.at(7);
+          if (auto) setTimeout(() => { if (auto) { step = (step + 1) % 4; go(step); } }, 2000);
+        }
       }
-      mCtx.closePath(); mCtx.stroke(); mCtx.setLineDash([]);
 
-      PTS.forEach((p, idx) => {
-        const isT = targetIdx === idx, isCur = currentZoneIdx === idx && targetIdx === -1;
-        mCtx.beginPath(); mCtx.arc(p.at(2), p.at(3), isT || isCur ? 8 : 5.5, 0, 2 * Math.PI);
-        mCtx.fillStyle = isT ? "#38bdf8" : (isCur ? "#22c55e" : "#facc15"); mCtx.fill();
-        mCtx.fillStyle = "#e2e8f0"; mCtx.font = "bold 10.5px Arial";
-        mCtx.fillText(p.at(1), p.at(2) - 32, p.at(3) - 11);
+      const z = PTS.at(cur), mv = tgt >= 0, sh = mv ? Math.sin(Date.now() / 120) * 4 : 0;
+      x1.fillStyle = "#050b14"; x1.fillRect(0, 0, 400, 225);
+      x1.strokeStyle = "rgba(56,189,248,0.25)"; x1.strokeRect(45 + sh, 45, 310, 135);
+      x1.strokeStyle = z.at(6); x1.strokeRect(130 + sh, 65, 140, 95);
+      x1.fillStyle = z.at(6); x1.font = "bold 10px monospace";
+      x1.fillText(mv ? "AI SCANNING..." : z.at(5), 133 + sh, 60);
+      line = (line + 2) % 225; x1.strokeStyle = "rgba(34,197,94,0.35)";
+      x1.beginPath(); x1.moveTo(0, line); x1.lineTo(400, line); x1.stroke();
+      x1.fillStyle = "#fff"; x1.font = "bold 11px monospace";
+      x1.fillText("● LIVE CAM | " + z.at(0).toUpperCase(), 12, 20);
+      x1.fillStyle = "rgba(15,23,42,0.85)"; x1.fillRect(0, 195, 400, 30);
+      x1.fillStyle = "#38bdf8"; x1.fillText("🌡️ " + z.at(3) + "  💧 " + z.at(4) + "  📡 LIDAR: OK", 12, 214);
+
+      x2.clearRect(0, 0, 400, 300);
+      x2.strokeStyle = "#475569"; x2.lineWidth = 3; x2.strokeRect(30, 30, 340, 240);
+      x2.strokeStyle = "rgba(250,204,21,0.35)"; x2.setLineDash([5, 5]); x2.beginPath();
+      for (let i = 0; i < 4; i++) { const p = PTS.at(i); i === 0 ? x2.moveTo(p.at(1), p.at(2)) : x2.lineTo(p.at(1), p.at(2)); }
+      x2.closePath(); x2.stroke(); x2.setLineDash([]);
+
+      PTS.forEach((p, i) => {
+        x2.beginPath(); x2.arc(p.at(1), p.at(2), tgt === i ? 8 : 5.5, 0, 2 * Math.PI);
+        x2.fillStyle = tgt === i ? "#38bdf8" : "#facc15"; x2.fill();
+        x2.fillStyle = "#e2e8f0"; x2.font = "bold 10.5px Arial"; x2.fillText(p.at(0), p.at(1) - 30, p.at(2) - 10);
       });
 
-      mCtx.save();
-      mCtx.translate(rx, ry);
-      mCtx.rotate(ryaw);
-      mCtx.beginPath(); mCtx.moveTo(0, 0); mCtx.arc(0, 0, 28, -0.5, 0.5); mCtx.closePath();
-      mCtx.fillStyle = "rgba(34, 197, 94, 0.25)"; mCtx.fill();
-      mCtx.fillStyle = "#ef4444"; mCtx.fillRect(-11, -8, 22, 16);
-      mCtx.strokeStyle = "#fff"; mCtx.lineWidth = 1.5; mCtx.strokeRect(-11, -8, 22, 16);
-      mCtx.fillStyle = "#facc15";
-      mCtx.beginPath(); mCtx.moveTo(13, 0); mCtx.lineTo(5, -4); mCtx.lineTo(5, 4); mCtx.closePath(); mCtx.fill();
-      mCtx.restore();
+      x2.save(); x2.translate(rx, ry); x2.rotate(yaw);
+      x2.fillStyle = "rgba(34,197,94,0.25)"; x2.beginPath(); x2.moveTo(0, 0); x2.arc(0, 0, 28, -0.5, 0.5); x2.fill();
+      x2.fillStyle = "#ef4444"; x2.fillRect(-11, -8, 22, 16);
+      x2.restore();
+      requestAnimationFrame(tick);
     }
-
-    function loop() {
-      if (targetIdx >= 0) {
-        const t = PTS.at(targetIdx);
-        const dx = t.at(2) - rx, dy = t.at(3) - ry;
-        const dist = Math.hypot(dx, dy);
-
-        if (dist > 2) {
-          ryaw = Math.atan2(dy, dx);
-          rx += Math.cos(ryaw) * 1.6;
-          ry += Math.sin(ryaw) * 1.6;
-        } else {
+    tick();
+  </script>
+</body>
+</html>
 
