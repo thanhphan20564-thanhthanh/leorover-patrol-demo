@@ -8,6 +8,7 @@
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     body { background:#090d16; color:#f8fafc; font-family:-apple-system,sans-serif; margin:0; padding:10px; text-align:center; }
     .brand { max-width:450px; margin:0 auto 8px; padding:8px 10px; background:#1e293b; border:1px solid #334155; border-radius:8px; text-align:left; }
+    .top { display:flex; justify-content:space-between; align-items:center; max-width:450px; margin:0 auto 6px; }
     .cam { width:100%; max-width:450px; margin:0 auto 8px; aspect-ratio:16/9; background:#020617; border:2px solid #1e293b; border-radius:8px; overflow:hidden; }
     .map { position:relative; width:100%; max-width:450px; margin:0 auto; aspect-ratio:4/3; background:#131c2e; border:2px solid #38bdf8; border-radius:8px; overflow:hidden; }
     canvas { width:100%; height:100%; display:block; }
@@ -25,6 +26,10 @@
   <div class="brand">
     <div style="color:#38bdf8;font-weight:bold;font-size:13.5px;">CÔNG TY TNHH TM THANH THÀNH</div>
     <div style="color:#94a3b8;font-size:10.5px;">51/15 Cao Thắng, P. Bàn Cờ, TP.HCM • MST: 0304100253</div>
+  </div>
+  <div class="top">
+    <b style="color:#e2e8f0;font-size:12.5px;">🛰️ GIẢI PHÁP ROBOT TUẦN TRA TỰ ĐỘNG</b>
+    <span style="font-size:10.5px;color:#4ade80;background:#1e293b;padding:3px 8px;border-radius:10px;">● 5G Online | Pin 96%</span>
   </div>
   <div class="cam"><canvas id="c1" width="400" height="225"></canvas></div>
   <div class="map"><div class="bdg" id="bdg">Sẵn sàng tuần tra</div><canvas id="c2" width="400" height="300"></canvas></div>
@@ -114,4 +119,3 @@
   </script>
 </body>
 </html>
-
